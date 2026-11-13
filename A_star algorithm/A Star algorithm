@@ -1,0 +1,119 @@
+
+# A* Search Algorithm in Artificial Intelligence
+
+# Get number of nodes
+n = int(input("Enter the number of nodes: "))
+
+# Dictionary to store graph
+graph = {}
+
+# Get node names
+nodes = []
+print("\nEnter the node names:")
+for i in range(n):
+    node = input(f"Node {i+1}: ")
+    nodes.append(node)
+    graph[node] = []
+
+# Get edges and their weights
+e = int(input("\nEnter the number of edges: "))
+
+print("\nEnter edges (source destination weight):")
+for i in range(e):
+    u, v, w = input(f"Edge {i+1}: ").split()
+    w = int(w)
+
+    graph[u].append((v, w))
+    graph[v].append((u, w))  # Undirected graph
+
+# Get heuristic values
+heuristic = {}
+
+print("\nEnter heuristic values:")
+for node in nodes:
+    heuristic[node] = int(input(f"h({node}): "))
+
+# Get start and goal nodes
+start = input("\nEnter the starting node: ")
+goal = input("Enter the goal node: ")
+
+
+def a_star(graph, start, goal, heuristic):
+
+    # OPEN list stores nodes to be explored
+    open_list = [start]
+
+    # CLOSED list stores explored nodes
+    closed_list = []
+
+    # Cost from start to current node
+    g_cost = {start: 0}
+
+    # Parent dictionary to reconstruct path
+    parent = {start: None}
+
+    while open_list:
+
+        # Select node with minimum f(n) = g(n) + h(n)
+        current = min(
+            open_list,
+            key=lambda node: g_cost[node] + heuristic[node]
+        )
+
+        print("\nOPEN List:", open_list)
+        print("CLOSED List:", closed_list)
+        print("Selected Node:", current)
+
+        # Check whether goal is reached
+        if current == goal:
+
+            path = []
+            while current is not None:
+                path.append(current)
+                current = parent[current]
+
+            path.reverse()
+
+            print("\nGoal Reached!")
+            print("Optimal Path:", " -> ".join(path))
+            print("Total Path Cost:", g_cost[goal])
+
+            return
+
+        # Move current node from OPEN to CLOSED
+        open_list.remove(current)
+        closed_list.append(current)
+
+        # Expand successors
+        for neighbor, weight in graph[current]:
+
+            new_g = g_cost[current] + weight
+
+            # Check whether a better path is found
+            if neighbor not in g_cost or new_g < g_cost[neighbor]:
+
+                g_cost[neighbor] = new_g
+                parent[neighbor] = current
+
+                # Add node to OPEN if not already present
+                if neighbor not in open_list:
+                    open_list.append(neighbor)
+
+                # Reopen node if a better path is found
+                if neighbor in closed_list:
+                    closed_list.remove(neighbor)
+                    open_list.append(neighbor)
+
+        # Display evaluation values
+        print("Evaluation Values:")
+        for node in open_list:
+            g = g_cost[node]
+            h = heuristic[node]
+            f = g + h
+            print(f"{node}: g={g}, h={h}, f={f}")
+
+    print("\nFailure: Goal node cannot be reached.")
+
+
+# Call A* algorithm
+a_star(graph, start, goal, heuristic)
